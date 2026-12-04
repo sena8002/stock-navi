@@ -197,10 +197,21 @@
     }
     .aff-box {
       margin: 0 0 16px;
-      padding: 10px 12px;
+      padding: 12px;
       border-radius: 10px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
+    }
+    .aff-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+    .aff-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
     .btn-aff {
       display: block;
@@ -214,10 +225,13 @@
       background: #111827;
       color: #fff;
     }
+    .btn-aff.is-sub {
+      background: #334155;
+    }
     .aff-note {
       font-size: 11px;
       color: #64748b;
-      margin-top: 6px;
+      margin-top: 8px;
       line-height: 1.4;
     }
     .store-list {
@@ -327,10 +341,9 @@
       <div id="modalPrice" class="price" style="margin: 12px 0;"></div>
 
       <div id="modalAffiliateBox" class="aff-box" style="display:none;">
-        <a id="modalAffiliateLink" class="btn-aff" href="#" target="_blank" rel="noopener noreferrer sponsored">
-          オンラインで見る（PR）
-        </a>
-        <div class="aff-note">※外部サイトへ移動します。アフィリエイトリンク（PR）を含む場合があります。</div>
+        <div class="aff-title">外部サイトで探す</div>
+        <div id="modalAffiliateLinks" class="aff-links"></div>
+        <div class="aff-note">※Amazon・メルカリなどの外部サイトへ移動します。アフィリエイトリンク（PR）を含む場合があります。</div>
       </div>
 
       <form id="reservationForm">
@@ -364,7 +377,6 @@
   <script>
     const STORAGE_KEY = "stock_navi_reservations_v1";
 
-    // よく使う略称と正式名称・関連語の対応表（必要に応じて追加可能）
     const ALIAS_MAP = {
       "ポケカ": ["ポケモンカード", "ポケモンカードゲーム"],
       "ワンピ": ["ワンピース", "one piece"],
@@ -391,7 +403,7 @@
     const modalSpec = document.getElementById("modalSpec");
     const modalPrice = document.getElementById("modalPrice");
     const modalAffiliateBox = document.getElementById("modalAffiliateBox");
-    const modalAffiliateLink = document.getElementById("modalAffiliateLink");
+    const modalAffiliateLinks = document.getElementById("modalAffiliateLinks");
     const modalStoreList = document.getElementById("modalStoreList");
     const reservationForm = document.getElementById("reservationForm");
     const reserveSubmitBtn = document.getElementById("reserveSubmitBtn");
@@ -410,6 +422,31 @@
         return "";
       }
       return "";
+    }
+
+    function normalizeExternalLinks(item) {
+      const list = [];
+      if (Array.isArray(item.externalLinks)) {
+        item.externalLinks.forEach((entry) => {
+          if (!entry || typeof entry !== "object") return;
+          const safeUrl = getSafeExternalUrl(entry.url);
+          if (!safeUrl) return;
+          list.push({
+            label: String(entry.label || "外部サイトで見る（PR）").trim(),
+            url: safeUrl
+          });
+        });
+      }
+      if (list.length === 0 && item.affiliateUrl) {
+        const fallbackUrl = getSafeExternalUrl(item.affiliateUrl);
+        if (fallbackUrl) {
+          list.push({
+            label: String(item.affiliateLabel || "オンラインで見る（PR）").trim(),
+            url: fallbackUrl
+          });
+        }
+      }
+      return list;
     }
 
     function getTotalStock(item) {
@@ -527,13 +564,21 @@
       modalSpec.textContent = formatSpec(item);
       modalPrice.textContent = `¥${(Number(item.marketPrice) || 0).toLocaleString()}`;
 
-      const safeUrl = getSafeExternalUrl(item.affiliateUrl);
-      if (safeUrl) {
-        modalAffiliateLink.href = safeUrl;
-        modalAffiliateLink.textContent = item.affiliateLabel || "オンラインで見る（PR）";
+      const links = normalizeExternalLinks(item);
+      if (links.length > 0) {
+        modalAffiliateLinks.innerHTML = "";
+        links.forEach((entry, idx) => {
+          const anchor = document.createElement("a");
+          anchor.className = idx === 0 ? "btn-aff" : "btn-aff is-sub";
+          anchor.href = entry.url;
+          anchor.target = "_blank";
+          anchor.rel = "noopener noreferrer sponsored";
+          anchor.textContent = entry.label;
+          modalAffiliateLinks.appendChild(anchor);
+        });
         modalAffiliateBox.style.display = "block";
       } else {
-        modalAffiliateLink.removeAttribute("href");
+        modalAffiliateLinks.innerHTML = "";
         modalAffiliateBox.style.display = "none";
       }
 
@@ -617,3 +662,49 @@
         customerName: String(formData.get("customerName") || "").trim(),
         contactInfo: String(formData.get("contactInfo") || "").trim(),
         pickupDate: formData.get("pickupDate"),
+        createdAt: new Date().toISOString()
+      };
+
+      await saveReservation(record);
+
+      chosenStore.stockQty = Number(chosenStore.stockQty) - 1;
+      render();
+      renderReservations();
+
+      reservationResult.style.display = "block";
+      reservationResult.innerHTML = `
+        <strong>取り置き予約を受け付けました</strong><br />
+        予約番号: <code>${reservationId}</code><br />
+        店舗: ${chosenStore.storeName} ／ 来店予定日: ${record.pickupDate}
+      `;
+    });
+
+    async function loadItems() {
+      try {
+        const res = await fetch("./items.json", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        items = await res.json();
+        render();
+      } catch (err) {
+        resultsEl.innerHTML = `<div class="empty" style="display:block; color:#b91c1c;">商品データ（items.json）の読み込みに失敗しました: ${err.message}</div>`;
+      }
+    }
+
+    closeModalBtn.addEventListener("click", closeModal);
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) closeModal();
+    });
+
+    searchBtn.addEventListener("click", render);
+    keywordEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") render();
+    });
+    keywordEl.addEventListener("input", render);
+    categoryEl.addEventListener("change", render);
+    sortEl.addEventListener("change", render);
+
+    renderReservations();
+    loadItems();
+  </script>
+</body>
+</html>
