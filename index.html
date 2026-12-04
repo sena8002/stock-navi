@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>stock.navi | ネット最安値＆地元在庫検索</title>
+  <title>stock.navi | サイト横断価格比較＆在庫・おすすめ検索</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -15,14 +15,19 @@
     header {
       background: #111827;
       color: #fff;
-      padding: 16px 20px;
+      padding: 14px 20px;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
     }
     .header-inner {
-      max-width: 860px;
+      max-width: 980px;
       margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
     .logo {
       font-size: 20px;
@@ -35,11 +40,123 @@
       color: #cbd5e1;
       margin-top: 2px;
     }
-    main {
-      max-width: 860px;
-      margin: 20px auto;
-      padding: 0 16px 40px;
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
     }
+    .user-pill {
+      background: #1f2937;
+      border: 1px solid #374151;
+      padding: 5px 10px;
+      border-radius: 999px;
+      color: #e2e8f0;
+    }
+    .ghost-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid #475569;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ghost-btn:hover {
+      background: #1f2937;
+      color: #fff;
+    }
+
+    /* ログイン画面 */
+    .auth-screen {
+      min-height: calc(100vh - 68px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-card {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      color: #475569;
+    }
+    .auth-tab.is-active {
+      background: #fff;
+      color: #0f172a;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    main {
+      max-width: 980px;
+      margin: 20px auto;
+      padding: 0 16px 56px;
+    }
+    .section {
+      margin-top: 26px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .section-desc {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .site-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .site-tab {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .site-tab.is-active {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #fff;
+    }
+
     .search-box {
       background: #fff;
       padding: 16px;
@@ -50,33 +167,31 @@
       gap: 10px;
       align-items: center;
     }
-    input[type="text"], input[type="date"], select {
-      padding: 11px 14px;
+    input[type="text"], input[type="password"], input[type="date"], select {
+      padding: 10px 13px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      font-size: 15px;
+      font-size: 14px;
       background: #fff;
     }
-    input[type="text"] {
-      flex: 1 1 220px;
+    input[type="text"], input[type="password"] {
+      flex: 1 1 200px;
     }
     .search-btn {
-      padding: 11px 18px;
+      padding: 10px 18px;
       border: none;
       border-radius: 8px;
       background: #0284c7;
       color: #fff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
-    .search-btn:hover {
-      background: #0369a1;
-    }
+    .search-btn:hover { background: #0369a1; }
+
     .grid {
-      margin-top: 20px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
       gap: 14px;
     }
     .card {
@@ -90,10 +205,18 @@
       gap: 10px;
       cursor: pointer;
       transition: transform 0.15s ease, box-shadow 0.15s ease;
+      border: 1px solid transparent;
     }
     .card:hover {
       transform: translateY(-2px);
       box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+      border-color: #bae6fd;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
     }
     .badge {
       display: inline-block;
@@ -104,18 +227,56 @@
       background: #e0f2fe;
       color: #0369a1;
     }
+    .rank-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+    }
     .title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       margin: 6px 0 4px;
+      line-height: 1.4;
+    }
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .price {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
       color: #dc2626;
     }
+    .price-sub {
+      font-size: 11px;
+      color: #64748b;
+    }
+    .offer-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .offer-chip {
+      font-size: 11px;
+      background: #f1f5f9;
+      color: #334155;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .offer-chip.is-best {
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+    }
     .meta {
-      font-size: 13px;
+      font-size: 12px;
       color: #475569;
       line-height: 1.5;
     }
@@ -123,13 +284,8 @@
       color: #15803d;
       font-weight: 700;
     }
-    .actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 6px;
-    }
     .btn {
-      flex: 1;
+      width: 100%;
       text-align: center;
       text-decoration: none;
       padding: 9px 10px;
@@ -143,17 +299,16 @@
       background: #111827;
       color: #fff;
     }
-    .empty, .reservations-wrap {
+    .empty, .panel {
       background: #fff;
-      padding: 20px;
+      padding: 18px;
       border-radius: 12px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-      margin-top: 20px;
     }
     .empty {
       text-align: center;
       color: #64748b;
-      padding: 28px;
+      padding: 24px;
     }
 
     /* モーダル */
@@ -167,14 +322,12 @@
       padding: 16px;
       z-index: 50;
     }
-    .modal-backdrop.is-open {
-      display: flex;
-    }
+    .modal-backdrop.is-open { display: flex; }
     .modal {
       background: #fff;
       border-radius: 14px;
       width: 100%;
-      max-width: 520px;
+      max-width: 560px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 22px;
@@ -195,50 +348,41 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .aff-box {
-      margin: 0 0 16px;
-      padding: 12px;
-      border-radius: 10px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-    }
-    .aff-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 8px;
-    }
-    .aff-links {
+    .offer-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
+      margin: 10px 0 16px;
     }
-    .btn-aff {
-      display: block;
-      width: 100%;
-      text-align: center;
-      text-decoration: none;
+    .offer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 10px;
       padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 700;
+    }
+    .offer-row.is-best {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+    .offer-link-btn {
+      text-decoration: none;
       background: #111827;
       color: #fff;
-    }
-    .btn-aff.is-sub {
-      background: #334155;
-    }
-    .aff-note {
-      font-size: 11px;
-      color: #64748b;
-      margin-top: 8px;
-      line-height: 1.4;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
     }
     .store-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin: 10px 0 16px;
+      margin: 8px 0 14px;
     }
     .store-option {
       display: flex;
@@ -247,7 +391,7 @@
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       padding: 10px 12px;
-      font-size: 14px;
+      font-size: 13px;
       cursor: pointer;
     }
     .store-option.is-disabled {
@@ -255,8 +399,12 @@
       background: #f8fafc;
       cursor: not-allowed;
     }
-    .field {
-      margin-bottom: 12px;
+    .field { margin-bottom: 12px; }
+    .field-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
     }
     .field label {
       display: block;
@@ -264,8 +412,16 @@
       font-weight: 700;
       margin-bottom: 4px;
     }
-    .field input {
-      width: 100%;
+    .field input, .field select { width: 100%; }
+    .autofill-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0369a1;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
     }
     .submit-btn {
       width: 100%;
@@ -274,22 +430,20 @@
       border-radius: 10px;
       background: #0284c7;
       color: #fff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
-    .submit-btn:disabled {
-      background: #94a3b8;
-      cursor: not-allowed;
-    }
+    .submit-btn.is-dark { background: #111827; }
+    .submit-btn:disabled { background: #94a3b8; cursor: not-allowed; }
     .result-box {
-      margin-top: 14px;
+      margin-top: 12px;
       padding: 12px;
       border-radius: 10px;
       background: #ecfdf5;
       border: 1px solid #a7f3d0;
       color: #065f46;
-      font-size: 14px;
+      font-size: 13px;
       display: none;
     }
   </style>
@@ -297,36 +451,130 @@
 <body>
   <header>
     <div class="header-inner">
-      <div class="logo">stock<span>.navi</span></div>
-      <div class="sub">ネット最安値＆地元店舗在庫・取り置き検索（プロトタイプ）</div>
+      <div>
+        <div class="logo">stock<span>.navi</span></div>
+        <div class="sub">サイト横断価格比較＆在庫・おすすめ検索</div>
+      </div>
+      <div id="userBar" class="user-bar" style="display:none;">
+        <span id="currentUserBadge" class="user-pill"></span>
+        <button id="demoLoginSwitchBtn" class="ghost-btn" type="button">別アカウント切替</button>
+        <button id="logoutBtn" class="ghost-btn" type="button">ログアウト</button>
+      </div>
     </div>
   </header>
 
-  <main>
-    <div class="search-box">
-      <input id="keyword" type="text" placeholder="商品名・略称・型番で検索（例：ポケカ、SAR、TG、L）" />
-      <select id="category">
-        <option value="all">すべてのジャンル</option>
-        <option value="trading_card">トレカ</option>
-        <option value="apparel">ストリート・アパレル</option>
-      </select>
-      <select id="sort">
-        <option value="cheap">価格が安い順</option>
-        <option value="expensive">価格が高い順</option>
-      </select>
-      <button id="searchBtn" class="search-btn" type="button">検索</button>
+  <!-- 1. ログイン / 新規登録画面 -->
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="badge" style="margin-bottom:8px;">WELCOME TO STOCK.NAVI</div>
+      <h1 style="margin:0 0 6px; font-size:22px;">ログイン / 新規登録</h1>
+      <p class="meta" style="margin:0 0 16px;">検索・閲覧履歴からあなたの好みを学習し、サイト別の人気商品やおすすめを表示します。</p>
+
+      <div class="auth-tabs">
+        <button id="tabLogin" class="auth-tab is-active" type="button">ログイン</button>
+        <button id="tabRegister" class="auth-tab" type="button">新規登録</button>
+      </div>
+
+      <form id="authForm">
+        <div class="field">
+          <label for="authName">ニックネーム / ユーザー名</label>
+          <input id="authName" name="authName" type="text" required placeholder="例: 清水 せな" />
+        </div>
+        <div id="prefField" class="field" style="display:none;">
+          <label for="authPref">最初の好みジャンル（あとで履歴でも自動学習）</label>
+          <select id="authPref" name="authPref">
+            <option value="balanced">バランス（トレカ＆アパレル）</option>
+            <option value="trading_card">トレカ重視</option>
+            <option value="apparel">アパレル・ストリート重視</option>
+          </select>
+        </div>
+        <button id="authSubmitBtn" class="submit-btn" type="submit">ログインしてはじめる</button>
+      </form>
+
+      <div style="margin-top:12px; display:flex; gap:8px;">
+        <button id="quickDemoUser1" class="ghost-btn" style="flex:1; color:#0f172a; border-color:#cbd5e1;" type="button">
+          デモ会員（トレカ好き）で即ログイン
+        </button>
+        <button id="quickDemoUser2" class="ghost-btn" style="flex:1; color:#0f172a; border-color:#cbd5e1;" type="button">
+          デモ会員（アパレル好き）で即ログイン
+        </button>
+      </div>
     </div>
+  </section>
 
-    <div id="results" class="grid"></div>
-    <div id="empty" class="empty" style="display:none;">条件に合う商品が見つかりませんでした。</div>
+  <!-- 2. メイン画面 -->
+  <main id="appMain" style="display:none;">
+    <section class="section" style="margin-top:0;">
+      <div class="section-head">
+        <h2 class="section-title">商品検索・価格順並べ替え</h2>
+        <span class="section-desc">Enterキーで検索実行・同一商品のサイト別価格比較・最安／最高順並べ替え</span>
+      </div>
+      <div class="search-box">
+        <input id="keyword" type="text" placeholder="商品名・略称・ブランド・型番で検索（Enterで検索）" />
+        <select id="category">
+          <option value="all">すべてのジャンル</option>
+          <option value="trading_card">トレカ</option>
+          <option value="apparel">ストリート・アパレル</option>
+        </select>
+        <select id="siteFilter">
+          <option value="all">すべてのサイト</option>
+          <option value="Amazon">Amazon</option>
+          <option value="メルカリ">メルカリ</option>
+          <option value="Yahoo!ショッピング">Yahoo!ショッピング</option>
+          <option value="楽天市場">楽天市場</option>
+        </select>
+        <select id="sort">
+          <option value="cheap">価格が安い順（最安順）</option>
+          <option value="expensive">価格が高い順</option>
+          <option value="recommended">おすすめ・好み順</option>
+          <option value="monthly">月間人気順</option>
+        </select>
+        <button id="searchBtn" class="search-btn" type="button">検索</button>
+      </div>
 
-    <section class="reservations-wrap">
-      <h3 style="margin: 0 0 8px;">あなたの取り置き予約一覧（ブラウザ保存）</h3>
-      <div id="reservationsList" class="meta">まだ予約はありません。</div>
+      <div id="searchResults" class="grid" style="margin-top:14px;"></div>
+      <div id="searchEmpty" class="empty" style="display:none; margin-top:14px;">条件に合う商品が見つかりませんでした。</div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">あなたへのおすすめ</h2>
+        <span id="tasteSummary" class="section-desc">検索や閲覧履歴から好みを推測中...</span>
+      </div>
+      <div id="recommendedGrid" class="grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">サイト別 人気商品 TOP20</h2>
+        <span class="section-desc">各ショッピングサイトで人気のアイテムを順位表示（最大20件）</span>
+      </div>
+      <div class="site-tabs" id="siteTabs">
+        <button class="site-tab is-active" data-site="Amazon" type="button">Amazon TOP20</button>
+        <button class="site-tab" data-site="メルカリ" type="button">メルカリ TOP20</button>
+        <button class="site-tab" data-site="Yahoo!ショッピング" type="button">Yahoo!ショッピング TOP20</button>
+        <button class="site-tab" data-site="楽天市場" type="button">楽天市場 TOP20</button>
+      </div>
+      <div id="siteTop20Grid" class="grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">月間ランキング</h2>
+        <span class="section-desc">今月のアクセス・注目度に基づく総合ランキング</span>
+      </div>
+      <div id="monthlyRankingGrid" class="grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="panel">
+        <h3 style="margin: 0 0 8px;">あなたの取り置き予約一覧（ブラウザ保存）</h3>
+        <div id="reservationsList" class="meta">まだ予約はありません。</div>
+      </div>
     </section>
   </main>
 
-  <!-- 商品詳細＆取り置き予約モーダル -->
+  <!-- 商品詳細＆サイト別価格比較・取り置き予約モーダル -->
   <div id="detailModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-header">
@@ -338,13 +586,9 @@
         <button id="closeModalBtn" class="close-btn" type="button">閉じる</button>
       </div>
 
-      <div id="modalPrice" class="price" style="margin: 12px 0;"></div>
-
-      <div id="modalAffiliateBox" class="aff-box" style="display:none;">
-        <div class="aff-title">外部サイトで探す</div>
-        <div id="modalAffiliateLinks" class="aff-links"></div>
-        <div class="aff-note">※Amazon・メルカリなどの外部サイトへ移動します。アフィリエイトリンク（PR）を含む場合があります。</div>
-      </div>
+      <div id="modalPriceSummary" class="price-row" style="margin: 12px 0 4px;"></div>
+      <div class="meta" style="margin-bottom: 10px;">同じ商品のサイト別価格比較（安い順）：</div>
+      <div id="modalOfferList" class="offer-list"></div>
 
       <form id="reservationForm">
         <div class="field">
@@ -353,13 +597,16 @@
         </div>
 
         <div class="field">
-          <label for="customerName">お名前（またはニックネーム）</label>
-          <input id="customerName" name="customerName" type="text" required placeholder="例: 清水" />
+          <div class="field-top">
+            <label for="customerName">お名前（またはニックネーム）</label>
+            <button id="autofillBtn" class="autofill-btn" type="button">テスト自動入力</button>
+          </div>
+          <input id="customerName" name="customerName" type="text" required placeholder="例: 清水 せな" />
         </div>
 
         <div class="field">
           <label for="contactInfo">連絡先（メール または 電話番号）</label>
-          <input id="contactInfo" name="contactInfo" type="text" required placeholder="例: example@mail.com" />
+          <input id="contactInfo" name="contactInfo" type="text" required placeholder="例: 090-0000-0000" />
         </div>
 
         <div class="field">
@@ -367,7 +614,7 @@
           <input id="pickupDate" name="pickupDate" type="date" required />
         </div>
 
-        <button id="reserveSubmitBtn" class="submit-btn" type="submit">取り置き予約を確定する</button>
+        <button id="reserveSubmitBtn" class="submit-btn is-dark" type="submit">取り置き予約を確定する</button>
       </form>
 
       <div id="reservationResult" class="result-box"></div>
@@ -375,25 +622,230 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stock_navi_reservations_v1";
+    const USERS_KEY = "stock_navi_users_v1";
+    const SESSION_KEY = "stock_navi_session_v1";
+    const RESERVATIONS_KEY = "stock_navi_reservations_v1";
 
     const ALIAS_MAP = {
-      "ポケカ": ["ポケモンカード", "ポケモンカードゲーム"],
-      "ワンピ": ["ワンピース", "one piece"],
+      "ポケカ": ["ポケモンカード", "ポケモンカードゲーム", "sv4a", "sv2a"],
+      "ワンピ": ["ワンピース", "one piece", "op05", "op01"],
       "遊戯王": ["yugioh", "ocg"],
-      "tee": ["tシャツ", "graphic tee"],
-      "tシャツ": ["tee", "graphic tee"]
+      "tee": ["tシャツ", "graphic tee", "heavyweight"],
+      "tシャツ": ["tee", "graphic tee", "heavyweight"],
+      "ベイプ": ["bape", "a bathing ape", "シャーク"],
+      "リーバイス": ["levi's", "levis", "501", "デニム"]
     };
+
+    const DEFAULT_ITEMS = [
+      {
+        id: "tcg-001",
+        category: "trading_card",
+        title: "リザードンex SAR（sv4a）",
+        brandOrSeries: "ポケモンカードゲーム",
+        aliases: ["ポケカ", "リザードン", "SV4a", "シャイニートレジャー", "349/190"],
+        monthlyScore: 98,
+        spec: { condition: "美品（A）", rarity: "SAR", code: "349/190" },
+        offers: [
+          { site: "メルカリ", price: 23800, siteRank: 1, url: "https://jp.mercari.com/" },
+          { site: "Yahoo!ショッピング", price: 24900, siteRank: 3, url: "https://shopping.yahoo.co.jp/" },
+          { site: "Amazon", price: 26500, siteRank: 2, url: "https://www.amazon.co.jp/" },
+          { site: "楽天市場", price: 25800, siteRank: 4, url: "https://www.rakuten.co.jp/" }
+        ],
+        storeStock: [
+          { storeId: "shibuya-01", storeName: "stock.navi 渋谷店", stockQty: 2, pickupHours: "11:00〜20:00" },
+          { storeId: "akiba-02", storeName: "stock.navi 秋葉原店", stockQty: 1, pickupHours: "10:30〜20:30" }
+        ]
+      },
+      {
+        id: "tcg-002",
+        category: "trading_card",
+        title: "モンキー・D・ルフィ SECパラレル（OP05-119）",
+        brandOrSeries: "ONE PIECEカードゲーム",
+        aliases: ["ワンピ", "ワンピースカード", "ルフィ", "OP05", "119", "パラレル"],
+        monthlyScore: 95,
+        spec: { condition: "美品（A）", rarity: "SECパラレル", code: "OP05-119" },
+        offers: [
+          { site: "Yahoo!ショッピング", price: 30800, siteRank: 2, url: "https://shopping.yahoo.co.jp/" },
+          { site: "メルカリ", price: 31500, siteRank: 2, url: "https://jp.mercari.com/" },
+          { site: "Amazon", price: 33900, siteRank: 1, url: "https://www.amazon.co.jp/" }
+        ],
+        storeStock: [
+          { storeId: "shibuya-01", storeName: "stock.navi 渋谷店", stockQty: 1, pickupHours: "11:00〜20:00" },
+          { storeId: "akiba-02", storeName: "stock.navi 秋葉原店", stockQty: 3, pickupHours: "10:30〜20:30" }
+        ]
+      },
+      {
+        id: "tcg-003",
+        category: "trading_card",
+        title: "ナンジャモ SAR（sv2D）",
+        brandOrSeries: "ポケモンカードゲーム",
+        aliases: ["ポケカ", "ナンジャモ", "SV2D", "クレイバースト", "096/071"],
+        monthlyScore: 91,
+        spec: { condition: "美品（A）", rarity: "SAR", code: "096/071" },
+        offers: [
+          { site: "メルカリ", price: 18900, siteRank: 3, url: "https://jp.mercari.com/" },
+          { site: "Amazon", price: 20400, siteRank: 4, url: "https://www.amazon.co.jp/" },
+          { site: "Yahoo!ショッピング", price: 19600, siteRank: 5, url: "https://shopping.yahoo.co.jp/" }
+        ],
+        storeStock: [
+          { storeId: "akiba-02", storeName: "stock.navi 秋葉原店", stockQty: 2, pickupHours: "10:30〜20:30" }
+        ]
+      },
+      {
+        id: "tcg-004",
+        category: "trading_card",
+        title: "シャンクス コミックパラレル（OP01-120）",
+        brandOrSeries: "ONE PIECEカードゲーム",
+        aliases: ["ワンピ", "シャンクス", "コミパラ", "OP01", "120"],
+        monthlyScore: 89,
+        spec: { condition: "美品（A）", rarity: "SEC（コミパラ）", code: "OP01-120" },
+        offers: [
+          { site: "Amazon", price: 54800, siteRank: 3, url: "https://www.amazon.co.jp/" },
+          { site: "メルカリ", price: 52000, siteRank: 4, url: "https://jp.mercari.com/" },
+          { site: "楽天市場", price: 53500, siteRank: 2, url: "https://www.rakuten.co.jp/" }
+        ],
+        storeStock: [
+          { storeId: "shibuya-01", storeName: "stock.navi 渋谷店", stockQty: 1, pickupHours: "11:00〜20:00" }
+        ]
+      },
+      {
+        id: "tcg-005",
+        category: "trading_card",
+        title: "ピカチュウex UR（sv8）",
+        brandOrSeries: "ポケモンカードゲーム",
+        aliases: ["ポケカ", "ピカチュウ", "UR", "超電ブレイカー", "136/106"],
+        monthlyScore: 86,
+        spec: { condition: "美品（A）", rarity: "UR", code: "136/106" },
+        offers: [
+          { site: "Yahoo!ショッピング", price: 8200, siteRank: 1, url: "https://shopping.yahoo.co.jp/" },
+          { site: "Amazon", price: 8900, siteRank: 5, url: "https://www.amazon.co.jp/" },
+          { site: "メルカリ", price: 7900, siteRank: 5, url: "https://jp.mercari.com/" }
+        ],
+        storeStock: [
+          { storeId: "akiba-02", storeName: "stock.navi 秋葉原店", stockQty: 5, pickupHours: "10:30〜20:30" }
+        ]
+      },
+      {
+        id: "app-001",
+        category: "apparel",
+        title: "TG Heavyweight Graphic Tee (Black / Red)",
+        brandOrSeries: "TG",
+        aliases: ["TG", "Tシャツ", "Tee", "グラフィックT", "黒赤", "ブラックレッド"],
+        monthlyScore: 96,
+        spec: { size: "L", color: "Black / White / Red", condition: "新品・未使用" },
+        offers: [
+          { site: "メルカリ", price: 9800, siteRank: 1, url: "https://jp.mercari.com/" },
+          { site: "Yahoo!ショッピング", price: 10500, siteRank: 4, url: "https://shopping.yahoo.co.jp/" },
+          { site: "Amazon", price: 11200, siteRank: 6, url: "https://www.amazon.co.jp/" }
+        ],
+        storeStock: [
+          { storeId: "harajuku-01", storeName: "stock.navi 原宿店", stockQty: 4, pickupHours: "12:00〜20:00" },
+          { storeId: "shinjuku-01", storeName: "stock.navi 新宿店", stockQty: 1, pickupHours: "11:00〜21:00" }
+        ]
+      },
+      {
+        id: "app-002",
+        category: "apparel",
+        title: "A BATHING APE SHARK FULL ZIP HOODIE",
+        brandOrSeries: "BAPE",
+        aliases: ["BAPE", "ベイプ", "エイプ", "シャークパーカー", "フーディー", "カモ"],
+        monthlyScore: 93,
+        spec: { size: "XL", color: "Green Camo", condition: "美品（中古A）" },
+        offers: [
+          { site: "メルカリ", price: 46800, siteRank: 2, url: "https://jp.mercari.com/" },
+          { site: "Yahoo!ショッピング", price: 49800, siteRank: 2, url: "https://shopping.yahoo.co.jp/" },
+          { site: "楽天市場", price: 48500, siteRank: 1, url: "https://www.rakuten.co.jp/" }
+        ],
+        storeStock: [
+          { storeId: "harajuku-01", storeName: "stock.navi 原宿店", stockQty: 1, pickupHours: "12:00〜20:00" }
+        ]
+      },
+      {
+        id: "app-003",
+        category: "apparel",
+        title: "Levi's 501 Original Fit Denim Pants",
+        brandOrSeries: "Levi's",
+        aliases: ["リーバイス", "501", "デニム", "ジーンズ", "インディゴ"],
+        monthlyScore: 88,
+        spec: { size: "W32 L30", color: "Indigo", condition: "新品・未使用" },
+        offers: [
+          { site: "Amazon", price: 12980, siteRank: 2, url: "https://www.amazon.co.jp/" },
+          { site: "Yahoo!ショッピング", price: 13400, siteRank: 3, url: "https://shopping.yahoo.co.jp/" },
+          { site: "メルカリ", price: 11800, siteRank: 6, url: "https://jp.mercari.com/" },
+          { site: "楽天市場", price: 13100, siteRank: 3, url: "https://www.rakuten.co.jp/" }
+        ],
+        storeStock: [
+          { storeId: "shibuya-01", storeName: "stock.navi 渋谷店", stockQty: 3, pickupHours: "11:00〜20:00" }
+        ]
+      },
+      {
+        id: "app-004",
+        category: "apparel",
+        title: "TG Red Accent Box Logo Hoodie",
+        brandOrSeries: "TG",
+        aliases: ["TG", "パーカー", "フーディー", "赤", "黒", "ストリート"],
+        monthlyScore: 85,
+        spec: { size: "L", color: "Black / Red", condition: "新品・未使用" },
+        offers: [
+          { site: "メルカリ", price: 15800, siteRank: 4, url: "https://jp.mercari.com/" },
+          { site: "Yahoo!ショッピング", price: 16400, siteRank: 6, url: "https://shopping.yahoo.co.jp/" }
+        ],
+        storeStock: [
+          { storeId: "harajuku-01", storeName: "stock.navi 原宿店", stockQty: 2, pickupHours: "12:00〜20:00" }
+        ]
+      },
+      {
+        id: "app-005",
+        category: "apparel",
+        title: "Lee 101J Rider Jacket Vintage Wash",
+        brandOrSeries: "Lee",
+        aliases: ["Lee", "リー", "101J", "ジャケット", "デニムジャケット"],
+        monthlyScore: 82,
+        spec: { size: "M", color: "Vintage Blue", condition: "美品（中古A）" },
+        offers: [
+          { site: "Amazon", price: 19800, siteRank: 7, url: "https://www.amazon.co.jp/" },
+          { site: "メルカリ", price: 17500, siteRank: 7, url: "https://jp.mercari.com/" },
+          { site: "楽天市場", price: 18900, siteRank: 5, url: "https://www.rakuten.co.jp/" }
+        ],
+        storeStock: [
+          { storeId: "shinjuku-01", storeName: "stock.navi 新宿店", stockQty: 2, pickupHours: "11:00〜21:00" }
+        ]
+      }
+    ];
 
     let items = [];
     let selectedItem = null;
+    let authMode = "login";
+    let activeTop20Site = "Amazon";
+    let currentUser = null;
+
+    const authScreen = document.getElementById("authScreen");
+    const appMain = document.getElementById("appMain");
+    const userBar = document.getElementById("userBar");
+    const currentUserBadge = document.getElementById("currentUserBadge");
+    const tabLogin = document.getElementById("tabLogin");
+    const tabRegister = document.getElementById("tabRegister");
+    const prefField = document.getElementById("prefField");
+    const authForm = document.getElementById("authForm");
+    const authNameInput = document.getElementById("authName");
+    const authPrefSelect = document.getElementById("authPref");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const quickDemoUser1 = document.getElementById("quickDemoUser1");
+    const quickDemoUser2 = document.getElementById("quickDemoUser2");
+    const demoLoginSwitchBtn = document.getElementById("demoLoginSwitchBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
 
     const keywordEl = document.getElementById("keyword");
     const categoryEl = document.getElementById("category");
+    const siteFilterEl = document.getElementById("siteFilter");
     const sortEl = document.getElementById("sort");
     const searchBtn = document.getElementById("searchBtn");
-    const resultsEl = document.getElementById("results");
-    const emptyEl = document.getElementById("empty");
+    const searchResultsEl = document.getElementById("searchResults");
+    const searchEmptyEl = document.getElementById("searchEmpty");
+    const recommendedGridEl = document.getElementById("recommendedGrid");
+    const tasteSummaryEl = document.getElementById("tasteSummary");
+    const siteTop20GridEl = document.getElementById("siteTop20Grid");
+    const monthlyRankingGridEl = document.getElementById("monthlyRankingGrid");
     const reservationsListEl = document.getElementById("reservationsList");
 
     const modalEl = document.getElementById("detailModal");
@@ -401,52 +853,128 @@
     const modalBadge = document.getElementById("modalBadge");
     const modalTitle = document.getElementById("modalTitle");
     const modalSpec = document.getElementById("modalSpec");
-    const modalPrice = document.getElementById("modalPrice");
-    const modalAffiliateBox = document.getElementById("modalAffiliateBox");
-    const modalAffiliateLinks = document.getElementById("modalAffiliateLinks");
+    const modalPriceSummary = document.getElementById("modalPriceSummary");
+    const modalOfferList = document.getElementById("modalOfferList");
     const modalStoreList = document.getElementById("modalStoreList");
     const reservationForm = document.getElementById("reservationForm");
+    const autofillBtn = document.getElementById("autofillBtn");
+    const customerNameInput = document.getElementById("customerName");
+    const contactInfoInput = document.getElementById("contactInfo");
+    const pickupDateInput = document.getElementById("pickupDate");
     const reserveSubmitBtn = document.getElementById("reserveSubmitBtn");
     const reservationResult = document.getElementById("reservationResult");
 
-    function getSafeExternalUrl(rawUrl) {
-      if (typeof rawUrl !== "string") return "";
-      const trimmed = rawUrl.trim();
-      if (!trimmed) return "";
-      try {
-        const parsed = new URL(trimmed);
-        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-          return parsed.href;
-        }
-      } catch (_) {
-        return "";
-      }
-      return "";
+    function loadUsersMap() {
+      return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
     }
 
-    function normalizeExternalLinks(item) {
-      const list = [];
-      if (Array.isArray(item.externalLinks)) {
-        item.externalLinks.forEach((entry) => {
-          if (!entry || typeof entry !== "object") return;
-          const safeUrl = getSafeExternalUrl(entry.url);
-          if (!safeUrl) return;
-          list.push({
-            label: String(entry.label || "外部サイトで見る（PR）").trim(),
-            url: safeUrl
-          });
-        });
+    function saveUsersMap(map) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(map));
+    }
+
+    function createProfile(name, pref = "balanced") {
+      return {
+        name,
+        categoryScores: {
+          trading_card: pref === "trading_card" ? 8 : 2,
+          apparel: pref === "apparel" ? 8 : 2
+        },
+        brandScores: {},
+        searchKeywords: []
+      };
+    }
+
+    function loginAs(name, pref = "balanced") {
+      const cleanName = name.trim() || "ゲスト";
+      const users = loadUsersMap();
+      if (!users[cleanName]) {
+        users[cleanName] = createProfile(cleanName, pref);
+        saveUsersMap(users);
       }
-      if (list.length === 0 && item.affiliateUrl) {
-        const fallbackUrl = getSafeExternalUrl(item.affiliateUrl);
-        if (fallbackUrl) {
-          list.push({
-            label: String(item.affiliateLabel || "オンラインで見る（PR）").trim(),
-            url: fallbackUrl
-          });
-        }
+      currentUser = cleanName;
+      localStorage.setItem(SESSION_KEY, cleanName);
+      syncAuthView();
+      renderAll();
+    }
+
+    function getCurrentProfile() {
+      if (!currentUser) return createProfile("ゲスト");
+      const users = loadUsersMap();
+      if (!users[currentUser]) {
+        users[currentUser] = createProfile(currentUser);
+        saveUsersMap(users);
       }
-      return list;
+      return users[currentUser];
+    }
+
+    function recordInterest({ category, brand, keyword }) {
+      if (!currentUser) return;
+      const users = loadUsersMap();
+      const profile = users[currentUser] || createProfile(currentUser);
+      if (category && profile.categoryScores[category] !== undefined) {
+        profile.categoryScores[category] += 2;
+      }
+      if (brand) {
+        profile.brandScores[brand] = (profile.brandScores[brand] || 0) + 3;
+      }
+      if (keyword && keyword.trim()) {
+        const kw = keyword.trim();
+        profile.searchKeywords = [kw, ...profile.searchKeywords.filter((k) => k !== kw)].slice(0, 8);
+      }
+      users[currentUser] = profile;
+      saveUsersMap(users);
+    }
+
+    function getPreferenceScore(item) {
+      const profile = getCurrentProfile();
+      let score = item.monthlyScore || 50;
+      const catScore = profile.categoryScores[item.category] || 0;
+      score += catScore * 8;
+      if (item.brandOrSeries && profile.brandScores[item.brandOrSeries]) {
+        score += profile.brandScores[item.brandOrSeries] * 10;
+      }
+      const haystack = buildSearchHaystack(item);
+      profile.searchKeywords.forEach((kw) => {
+        if (haystack.includes(kw.toLowerCase())) score += 12;
+      });
+      return score;
+    }
+
+    function syncAuthView() {
+      if (currentUser) {
+        authScreen.style.display = "none";
+        appMain.style.display = "block";
+        userBar.style.display = "flex";
+        currentUserBadge.textContent = `${currentUser} さんでログイン中`;
+      } else {
+        authScreen.style.display = "flex";
+        appMain.style.display = "none";
+        userBar.style.display = "none";
+      }
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isReg = mode === "register";
+      tabLogin.classList.toggle("is-active", !isReg);
+      tabRegister.classList.toggle("is-active", isReg);
+      prefField.style.display = isReg ? "block" : "none";
+      authSubmitBtn.textContent = isReg ? "新規登録してはじめる" : "ログインしてはじめる";
+    }
+
+    function getSortedOffers(item, preferredSite = "all") {
+      const offers = Array.isArray(item.offers) ? [...item.offers] : [];
+      const filtered = preferredSite && preferredSite !== "all"
+        ? offers.filter((o) => o.site === preferredSite)
+        : offers;
+      const list = filtered.length > 0 ? filtered : offers;
+      return list.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+    }
+
+    function getDisplayPrice(item, preferredSite = "all") {
+      const sorted = getSortedOffers(item, preferredSite);
+      if (sorted.length > 0) return Number(sorted[0].price) || 0;
+      return Number(item.marketPrice) || 0;
     }
 
     function getTotalStock(item) {
@@ -460,53 +988,387 @@
         return [
           item.brandOrSeries,
           spec.code ? `型番: ${spec.code}` : "",
-          spec.rarity ? `レアリティ: ${spec.rarity}` : "", spec.condition ? `状態: ${spec.condition}` : ""
+          spec.rarity ? `レアリティ: ${spec.rarity}` : "",
+          spec.condition ? `状態: ${spec.condition}` : ""
         ].filter(Boolean).join(" / ");
       }
       return [
         item.brandOrSeries,
-        spec.size ? `サイズ: ${spec.size}` : "", spec.color ? `カラー: ${spec.color}` : "",
-        spec.condition ? `状態: ${spec.condition}` : "" ].filter(Boolean).join(" / "); }  function expandQueryTerms(rawKw) { const normalized = rawKw.trim().toLowerCase(); if (!normalized) return []; const terms = new Set([normalized]); for (const [alias, expansions] of Object.entries(ALIAS_MAP)) { if (normalized.includes(alias.toLowerCase())) { expansions.forEach((exp) => terms.add(exp.toLowerCase())); } } return Array.from(terms); }  function buildSearchHaystack(item) { const specValues = item.spec && typeof item.spec === "object" ? Object.values(item.spec).join(" ") : ""; const storeNames = Array.isArray(item.storeStock) ? item.storeStock.map((s) => s.storeName \vert{}\vert{} "").join(" ") : ""; const aliases = Array.isArray(item.aliases) ? item.aliases.join(" ") : ""; return `${item.title || ""} ${item.brandOrSeries \vert{}\vert{} ""} ${specValues} ${storeNames}${aliases}`.toLowerCase();
+        spec.size ? `サイズ: ${spec.size}` : "",
+        spec.color ? `カラー: ${spec.color}` : "",
+        spec.condition ? `状態: ${spec.condition}` : ""
+      ].filter(Boolean).join(" / ");
     }
 
-    function render() {
+    function expandQueryTerms(rawKw) {
+      const normalized = rawKw.trim().toLowerCase();
+      if (!normalized) return [];
+      const terms = new Set([normalized]);
+      for (const [alias, expansions] of Object.entries(ALIAS_MAP)) {
+        if (normalized.includes(alias.toLowerCase())) {
+          expansions.forEach((exp) => terms.add(exp.toLowerCase()));
+        }
+      }
+      return Array.from(terms);
+    }
+
+    function buildSearchHaystack(item) {
+      const specValues = item.spec && typeof item.spec === "object" ? Object.values(item.spec).join(" ") : "";
+      const storeNames = Array.isArray(item.storeStock) ? item.storeStock.map((s) => s.storeName || "").join(" ") : "";
+      const aliases = Array.isArray(item.aliases) ? item.aliases.join(" ") : "";
+      const sites = Array.isArray(item.offers) ? item.offers.map((o) => o.site || "").join(" ") : "";
+      return `${item.title || ""} ${item.brandOrSeries || ""} ${specValues} ${storeNames} ${aliases} ${sites}`.toLowerCase();
+    }
+
+    function createCardElement(item, { rankBadge = "", siteContext = "all" } = {}) {
+      const sortedOffers = getSortedOffers(item, "all");
+      const cheapestPrice = sortedOffers.length > 0 ? Number(sortedOffers[0].price) : (Number(item.marketPrice) || 0);
+      const activePrice = siteContext !== "all" ? getDisplayPrice(item, siteContext) : cheapestPrice;
+      const totalStock = getTotalStock(item);
+      const badgeLabel = item.category === "trading_card" ? "トレカ" : "アパレル";
+
+      const chipsHtml = sortedOffers.slice(0, 3).map((o, idx) => `
+        <span class="offer-chip ${idx === 0 ? "is-best" : ""}">${o.site} ¥${Number(o.price).toLocaleString()}</span>
+      `).join("");
+
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <div>
+          <div class="card-top">
+            <span class="badge">${badgeLabel}</span>
+            ${rankBadge ? `<span class="rank-tag">${rankBadge}</span>` : ""}
+          </div>
+          <div class="title">${item.title}</div>
+          <div class="price-row">
+            <span class="price">¥${activePrice.toLocaleString()}</span>
+            <span class="price-sub">${sortedOffers.length > 1 ? `最安 ¥${cheapestPrice.toLocaleString()}（${sortedOffers.length}サイト比較）` : ""}</span>
+          </div>
+          <div class="offer-chips">${chipsHtml}</div>
+          <div class="meta" style="margin-top:6px;">${item.brandOrSeries || ""}</div>
+          <div class="meta ${totalStock > 0 ? "local-ok" : ""}">
+            ${totalStock > 0 ? `● 店舗在庫あり（合計 ${totalStock} 点）` : "オンライン価格比較対象"}
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary">サイト別価格・詳細を見る</button>
+      `;
+      card.addEventListener("click", () => {
+        recordInterest({ category: item.category, brand: item.brandOrSeries });
+        openModal(item);
+      });
+      return card;
+    }
+
+    function renderSearch() {
       const kw = keywordEl.value;
       const cat = categoryEl.value;
+      const site = siteFilterEl.value;
       const sort = sortEl.value;
       const terms = expandQueryTerms(kw);
 
       const filtered = items.filter((item) => {
         const matchCat = cat === "all" || item.category === cat;
         if (!matchCat) return false;
+        const matchSite = site === "all" || (Array.isArray(item.offers) && item.offers.some((o) => o.site === site));
+        if (!matchSite) return false;
         if (terms.length === 0) return true;
         const haystack = buildSearchHaystack(item);
         return terms.some((term) => haystack.includes(term));
       });
 
       filtered.sort((a, b) => {
-        const priceA = Number(a.marketPrice) || 0;
-        const priceB = Number(b.marketPrice) || 0;
-        return sort === "cheap" ? priceA - priceB : priceB - priceA;
+        if (sort === "cheap") return getDisplayPrice(a, site) - getDisplayPrice(b, site);
+        if (sort === "expensive") return getDisplayPrice(b, site) - getDisplayPrice(a, site);
+        if (sort === "monthly") return (b.monthlyScore || 0) - (a.monthlyScore || 0);
+        return getPreferenceScore(b) - getPreferenceScore(a);
       });
 
-      resultsEl.innerHTML = "";
+      searchResultsEl.innerHTML = "";
       if (filtered.length === 0) {
-        emptyEl.style.display = "block";
+        searchEmptyEl.style.display = "block";
         return;
       }
-      emptyEl.style.display = "none";
-
+      searchEmptyEl.style.display = "none";
       filtered.forEach((item) => {
-        const total = getTotalStock(item);
-        const badgeLabel = item.category === "trading_card" ? "トレカ" : "アパレル";
-        const stockHtml = total > 0
-          ? `<div class="meta local-ok">● 店舗在庫あり（合計 ${total} 点）</div>`
-          : `<div class="meta">在庫切れ</div>`;
+        searchResultsEl.appendChild(createCardElement(item, { siteContext: site }));
+      });
+    }
 
-        const card = document.createElement("article");
-        card.className = "card";
-        card.innerHTML = `
-          <div>
-            <span class="badge">${badgeLabel}</span>
-            <div class="title">${item.title}</div>
-            <div class="price">¥${(Number(item.marketPrice) || 0
+    function renderRecommended() {
+      const profile = getCurrentProfile();
+      const topBrand = Object.entries(profile.brandScores || {}).sort((a, b) => b[1] - a[1])[0];
+      const favCat = (profile.categoryScores.trading_card || 0) >= (profile.categoryScores.apparel || 0) ? "トレカ" : "アパレル";
+      const kwText = profile.searchKeywords.length > 0 ? ` ／ 最近の検索: ${profile.searchKeywords.slice(0, 3).join(", ")}` : "";
+      tasteSummaryEl.textContent = `推測傾向: ${favCat}${topBrand ? `・${topBrand[0]}多め` : ""}${kwText}`;
+
+      const ranked = [...items]
+        .sort((a, b) => getPreferenceScore(b) - getPreferenceScore(a))
+        .slice(0, 3);
+
+      recommendedGridEl.innerHTML = "";
+      ranked.forEach((item, idx) => {
+        recommendedGridEl.appendChild(createCardElement(item, { rankBadge: `おすすめ #${idx + 1}` }));
+      });
+    }
+
+    function renderSiteTop20() {
+      const siteItems = items
+        .map((item) => {
+          const matchOffer = Array.isArray(item.offers) ? item.offers.find((o) => o.site === activeTop20Site) : null;
+          return matchOffer ? { item, siteRank: matchOffer.siteRank || 99 } : null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.siteRank - b.siteRank)
+        .slice(0, 20);
+
+      siteTop20GridEl.innerHTML = "";
+      siteItems.forEach(({ item, siteRank }) => {
+        siteTop20GridEl.appendChild(createCardElement(item, {
+          rankBadge: `${activeTop20Site} #${siteRank}`,
+          siteContext: activeTop20Site
+        }));
+      });
+    }
+
+    function renderMonthlyRanking() {
+      const monthly = [...items]
+        .sort((a, b) => (b.monthlyScore || 0) - (a.monthlyScore || 0))
+        .slice(0, 6);
+
+      monthlyRankingGridEl.innerHTML = "";
+      monthly.forEach((item, idx) => {
+        monthlyRankingGridEl.appendChild(createCardElement(item, { rankBadge: `月間 #${idx + 1}` }));
+      });
+    }
+
+    function renderAll() {
+      renderSearch();
+      renderRecommended();
+      renderSiteTop20();
+      renderMonthlyRanking();
+      renderReservations();
+    }
+
+    function getTodayString() {
+      return new Date().toISOString().split("T")[0];
+    }
+
+    function fillTestReservationData() {
+      customerNameInput.value = currentUser || "清水 せな";
+      contactInfoInput.value = "090-0000-0000";
+      const today = getTodayString();
+      pickupDateInput.min = today;
+      pickupDateInput.value = today;
+    }
+
+    function openModal(item) {
+      selectedItem = item;
+      reservationResult.style.display = "none";
+      reservationForm.reset();
+
+      const today = getTodayString();
+      pickupDateInput.min = today;
+      pickupDateInput.value = today;
+
+      modalBadge.textContent = item.category === "trading_card" ? "トレカ詳細" : "アパレル詳細";
+      modalTitle.textContent = item.title;
+      modalSpec.textContent = formatSpec(item);
+
+      const sortedOffers = getSortedOffers(item, "all");
+      const cheapest = sortedOffers.length > 0 ? Number(sortedOffers[0].price) : 0;
+      modalPriceSummary.innerHTML = sortedOffers.length > 0
+        ? `<span class="price">最安 ¥${cheapest.toLocaleString()}</span><span class="price-sub">（${sortedOffers.length}サイト掲載中）</span>`
+        : `<span class="price">¥${(Number(item.marketPrice) || 0).toLocaleString()}</span>`;
+
+      modalOfferList.innerHTML = sortedOffers.length === 0
+        ? `<div class="meta">現在外部サイト価格データはありません。</div>`
+        : sortedOffers.map((offer, idx) => `
+            <div class="offer-row ${idx === 0 ? "is-best" : ""}">
+              <div>
+                <strong>${offer.site}</strong> ${idx === 0 ? `<span class="badge" style="background:#dcfce7;color:#166534;">最安値</span>` : ""}
+                <div class="price" style="font-size:16px;">¥${Number(offer.price).toLocaleString()}</div>
+              </div>
+              <a class="offer-link-btn" href="${offer.url}" target="_blank" rel="noopener noreferrer sponsored">サイトを見る</a>
+            </div>
+          `).join("");
+
+      const stores = Array.isArray(item.storeStock) ? item.storeStock : [];
+      const availableStores = stores.filter((s) => Number(s.stockQty) > 0);
+      reserveSubmitBtn.disabled = availableStores.length === 0;
+      const firstAvailableIdx = stores.findIndex((s) => Number(s.stockQty) > 0);
+
+      modalStoreList.innerHTML = stores.length === 0
+        ? `<div class="meta">現在案内できる店舗在庫がありません。</div>`
+        : stores.map((store, idx) => {
+            const qty = Number(store.stockQty) || 0;
+            const disabled = qty <= 0;
+            const checked = !disabled && idx === firstAvailableIdx;
+            return `
+              <label class="store-option ${disabled ? "is-disabled" : ""}">
+                <span>
+                  <input type="radio" name="storeId" value="${store.storeId}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""} required />
+                  <strong>${store.storeName}</strong>
+                  <span style="display:block; font-size:12px; color:#64748b;">受取時間: ${store.pickupHours || "営業時間内"}</span>
+                </span>
+                <span>${disabled ? "在庫なし" : `残 ${qty} 点`}</span>
+              </label>
+            `;
+          }).join("");
+
+      modalEl.classList.add("is-open");
+      modalEl.setAttribute("aria-hidden", "false");
+    }
+
+    function closeModal() {
+      modalEl.classList.remove("is-open");
+      modalEl.setAttribute("aria-hidden", "true");
+    }
+
+    function saveReservation(payload) {
+      const current = JSON.parse(localStorage.getItem(RESERVATIONS_KEY) || "[]");
+      current.unshift(payload);
+      localStorage.setItem(RESERVATIONS_KEY, JSON.stringify(current));
+    }
+
+    function renderReservations() {
+      const list = JSON.parse(localStorage.getItem(RESERVATIONS_KEY) || "[]");
+      if (list.length === 0) {
+        reservationsListEl.textContent = "まだ予約はありません。";
+        return;
+      }
+      reservationsListEl.innerHTML = list.map((r) => `
+        <div style="padding: 10px 0; border-top: 1px solid #e2e8f0; font-size: 13px;">
+          <strong>予約ID: ${r.reservationId}</strong> ／ ${r.itemTitle}（${r.storeName}）<br />
+          <span style="color:#475569;">お名前: ${r.customerName} ／ 来店予定日: ${r.pickupDate}</span>
+        </div>
+      `).join("");
+    }
+
+    reservationForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!selectedItem || !Array.isArray(selectedItem.storeStock)) return;
+      const formData = new FormData(reservationForm);
+      const chosenStore = selectedItem.storeStock.find((s) => s.storeId === formData.get("storeId"));
+      if (!chosenStore || Number(chosenStore.stockQty) <= 0) return;
+
+      const reservationId = "RSV-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+      const record = {
+        reservationId,
+        itemId: selectedItem.id,
+        itemTitle: selectedItem.title,
+        storeId: chosenStore.storeId,
+        storeName: chosenStore.storeName,
+        customerName: String(formData.get("customerName") || "").trim(),
+        contactInfo: String(formData.get("contactInfo") || "").trim(),
+        pickupDate: formData.get("pickupDate"),
+        createdAt: new Date().toISOString()
+      };
+
+      saveReservation(record);
+      chosenStore.stockQty = Number(chosenStore.stockQty) - 1;
+      renderAll();
+
+      reservationResult.style.display = "block";
+      reservationResult.innerHTML = `
+        <strong>取り置き予約を受け付けました</strong><br />
+        予約番号: <code>${reservationId}</code><br />
+        店舗: ${chosenStore.storeName} ／ 来店予定日: ${record.pickupDate}
+      `;
+    });
+
+    async function loadItems() {
+      items = [...DEFAULT_ITEMS];
+      try {
+        const res = await fetch("./items.json", { cache: "no-store" });
+        if (res.ok) {
+          const externalData = await res.json();
+          if (Array.isArray(externalData) && externalData.length > 0) {
+            items = externalData.map((d) => ({
+              ...d,
+              offers: Array.isArray(d.offers) && d.offers.length > 0
+                ? d.offers
+                : (Array.isArray(d.externalLinks)
+                    ? d.externalLinks.map((l, i) => ({
+                        site: l.label || `外部サイト${i + 1}`,
+                        price: Number(d.marketPrice) || 0,
+                        siteRank: i + 1,
+                        url: l.url
+                      }))
+                    : [])
+            }));
+          }
+        }
+      } catch (_) {}
+      renderAll();
+    }
+
+    tabLogin.addEventListener("click", () => setAuthMode("login"));
+    tabRegister.addEventListener("click", () => setAuthMode("register"));
+
+    authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      loginAs(authNameInput.value, authPrefSelect.value);
+    });
+
+    quickDemoUser1.addEventListener("click", () => loginAs("トレカコレクター", "trading_card"));
+    quickDemoUser2.addEventListener("click", () => loginAs("TGストリート好き", "apparel"));
+    demoLoginSwitchBtn.addEventListener("click", () => {
+      currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
+      syncAuthView();
+    });
+    logoutBtn.addEventListener("click", () => {
+      currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
+      syncAuthView();
+    });
+
+    document.querySelectorAll(".site-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".site-tab").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        activeTop20Site = btn.dataset.site;
+        renderSiteTop20();
+      });
+    });
+
+    function runSearchWithHistory() {
+      if (keywordEl.value.trim()) {
+        recordInterest({
+          category: categoryEl.value !== "all" ? categoryEl.value : "",
+          keyword: keywordEl.value.trim()
+        });
+        renderRecommended();
+      }
+      renderSearch();
+    }
+
+    searchBtn.addEventListener("click", runSearchWithHistory);
+
+    keywordEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        searchBtn.click();
+      }
+    });
+
+    keywordEl.addEventListener("input", renderSearch);
+    categoryEl.addEventListener("change", renderSearch);
+    siteFilterEl.addEventListener("change", renderSearch);
+    sortEl.addEventListener("change", renderSearch);
+
+    autofillBtn.addEventListener("click", fillTestReservationData);
+    closeModalBtn.addEventListener("click", closeModal);
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) closeModal();
+    });
+
+    const savedSession = localStorage.getItem(SESSION_KEY);
+    if (savedSession) {
+      currentUser = savedSession;
+    }
+    syncAuthView();
+    loadItems();
+  </script>
+</body>
+</html>
