@@ -1,0 +1,54 @@
+[
+  {
+    "id": "tcg-001",
+    "category": "trading_card",
+    "title": "リザードンex SAR（sv4a）",
+    "brandOrSeries": "ポケモンカードゲーム",
+    "marketPrice": 24800,
+    "spec": {
+      "condition": "美品（A）",
+      "rarity": "SAR",
+      "code": "349/190"
+    },
+    "storeStock": [
+      {
+        "storeId": "shibuya-01",
+        "storeName": "stock.navi 渋谷店",
+        "stockQty": 2,
+        "pickupHours": "11:00〜20:00"
+      },
+      {
+        "storeId": "akiba-02",
+        "storeName": "stock.navi 秋葉原店",
+        "stockQty": 0,
+        "pickupHours": "10:30〜20:30"
+      }
+    ]
+  },
+  {
+    "id": "app-001",
+    "category": "apparel",
+    "title": "TG Heavyweight Graphic Tee (Black / Red)",
+    "brandOrSeries": "TG",
+    "marketPrice": 9800,
+    "spec": {
+      "size": "L",
+      "color": "Black / White / Red",
+      "condition": "新品・未使用"
+    },
+    "storeStock": [
+      {
+        "storeId": "harajuku-01",
+        "storeName": "stock.navi 原宿店",
+        "stockQty": 4,
+        "pickupHours": "12:00〜20:00"
+      },
+      {
+        "storeId": "shinjuku-01",
+        "storeName": "stock.navi 新宿店",
+        "stockQty": 1,
+        "pickupHours": "11:00〜21:00"
+      }
+    ]
+  }
+]
