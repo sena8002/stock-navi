@@ -48,6 +48,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
+      align-items: center;
     }
     input[type="text"], input[type="date"], select {
       padding: 11px 14px;
@@ -57,7 +58,20 @@
       background: #fff;
     }
     input[type="text"] {
-      flex: 1 1 240px;
+      flex: 1 1 220px;
+    }
+    .search-btn {
+      padding: 11px 18px;
+      border: none;
+      border-radius: 8px;
+      background: #0284c7;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .search-btn:hover {
+      background: #0369a1;
     }
     .grid {
       margin-top: 20px;
@@ -181,6 +195,31 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .aff-box {
+      margin: 0 0 16px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    .btn-aff {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      background: #111827;
+      color: #fff;
+    }
+    .aff-note {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
     .store-list {
       display: flex;
       flex-direction: column;
@@ -251,7 +290,7 @@
 
   <main>
     <div class="search-box">
-      <input id="keyword" type="text" placeholder="商品名・ブランド・シリーズで検索" />
+      <input id="keyword" type="text" placeholder="商品名・略称・型番で検索（例：ポケカ、SAR、TG、L）" />
       <select id="category">
         <option value="all">すべてのジャンル</option>
         <option value="trading_card">トレカ</option>
@@ -261,6 +300,7 @@
         <option value="cheap">価格が安い順</option>
         <option value="expensive">価格が高い順</option>
       </select>
+      <button id="searchBtn" class="search-btn" type="button">検索</button>
     </div>
 
     <div id="results" class="grid"></div>
@@ -285,6 +325,13 @@
       </div>
 
       <div id="modalPrice" class="price" style="margin: 12px 0;"></div>
+
+      <div id="modalAffiliateBox" class="aff-box" style="display:none;">
+        <a id="modalAffiliateLink" class="btn-aff" href="#" target="_blank" rel="noopener noreferrer sponsored">
+          オンラインで見る（PR）
+        </a>
+        <div class="aff-note">※外部サイトへ移動します。アフィリエイトリンク（PR）を含む場合があります。</div>
+      </div>
 
       <form id="reservationForm">
         <div class="field">
@@ -317,12 +364,22 @@
   <script>
     const STORAGE_KEY = "stock_navi_reservations_v1";
 
+    // よく使う略称と正式名称・関連語の対応表（必要に応じて追加可能）
+    const ALIAS_MAP = {
+      "ポケカ": ["ポケモンカード", "ポケモンカードゲーム"],
+      "ワンピ": ["ワンピース", "one piece"],
+      "遊戯王": ["yugioh", "ocg"],
+      "tee": ["tシャツ", "graphic tee"],
+      "tシャツ": ["tee", "graphic tee"]
+    };
+
     let items = [];
     let selectedItem = null;
 
     const keywordEl = document.getElementById("keyword");
     const categoryEl = document.getElementById("category");
     const sortEl = document.getElementById("sort");
+    const searchBtn = document.getElementById("searchBtn");
     const resultsEl = document.getElementById("results");
     const emptyEl = document.getElementById("empty");
     const reservationsListEl = document.getElementById("reservationsList");
@@ -333,10 +390,27 @@
     const modalTitle = document.getElementById("modalTitle");
     const modalSpec = document.getElementById("modalSpec");
     const modalPrice = document.getElementById("modalPrice");
+    const modalAffiliateBox = document.getElementById("modalAffiliateBox");
+    const modalAffiliateLink = document.getElementById("modalAffiliateLink");
     const modalStoreList = document.getElementById("modalStoreList");
     const reservationForm = document.getElementById("reservationForm");
     const reserveSubmitBtn = document.getElementById("reserveSubmitBtn");
     const reservationResult = document.getElementById("reservationResult");
+
+    function getSafeExternalUrl(rawUrl) {
+      if (typeof rawUrl !== "string") return "";
+      const trimmed = rawUrl.trim();
+      if (!trimmed) return "";
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          return parsed.href;
+        }
+      } catch (_) {
+        return "";
+      }
+      return "";
+    }
 
     function getTotalStock(item) {
       if (!Array.isArray(item.storeStock)) return 0;
@@ -361,16 +435,41 @@
       ].filter(Boolean).join(" / ");
     }
 
+    function expandQueryTerms(rawKw) {
+      const normalized = rawKw.trim().toLowerCase();
+      if (!normalized) return [];
+      const terms = new Set([normalized]);
+      for (const [alias, expansions] of Object.entries(ALIAS_MAP)) {
+        if (normalized.includes(alias.toLowerCase())) {
+          expansions.forEach((exp) => terms.add(exp.toLowerCase()));
+        }
+      }
+      return Array.from(terms);
+    }
+
+    function buildSearchHaystack(item) {
+      const specValues = item.spec && typeof item.spec === "object"
+        ? Object.values(item.spec).join(" ")
+        : "";
+      const storeNames = Array.isArray(item.storeStock)
+        ? item.storeStock.map((s) => s.storeName || "").join(" ")
+        : "";
+      const aliases = Array.isArray(item.aliases) ? item.aliases.join(" ") : "";
+      return `${item.title || ""} ${item.brandOrSeries || ""} ${specValues} ${storeNames} ${aliases}`.toLowerCase();
+    }
+
     function render() {
-      const kw = keywordEl.value.trim().toLowerCase();
+      const kw = keywordEl.value;
       const cat = categoryEl.value;
       const sort = sortEl.value;
+      const terms = expandQueryTerms(kw);
 
       const filtered = items.filter((item) => {
         const matchCat = cat === "all" || item.category === cat;
-        const haystack = `${item.title || ""} ${item.brandOrSeries || ""}`.toLowerCase();
-        const matchKw = !kw || haystack.includes(kw);
-        return matchCat && matchKw;
+        if (!matchCat) return false;
+        if (terms.length === 0) return true;
+        const haystack = buildSearchHaystack(item);
+        return terms.some((term) => haystack.includes(term));
       });
 
       filtered.sort((a, b) => {
@@ -427,6 +526,16 @@
       modalTitle.textContent = item.title;
       modalSpec.textContent = formatSpec(item);
       modalPrice.textContent = `¥${(Number(item.marketPrice) || 0).toLocaleString()}`;
+
+      const safeUrl = getSafeExternalUrl(item.affiliateUrl);
+      if (safeUrl) {
+        modalAffiliateLink.href = safeUrl;
+        modalAffiliateLink.textContent = item.affiliateLabel || "オンラインで見る（PR）";
+        modalAffiliateBox.style.display = "block";
+      } else {
+        modalAffiliateLink.removeAttribute("href");
+        modalAffiliateBox.style.display = "none";
+      }
 
       const stores = Array.isArray(item.storeStock) ? item.storeStock : [];
       const availableStores = stores.filter((s) => Number(s.stockQty) > 0);
@@ -508,45 +617,3 @@
         customerName: String(formData.get("customerName") || "").trim(),
         contactInfo: String(formData.get("contactInfo") || "").trim(),
         pickupDate: formData.get("pickupDate"),
-        createdAt: new Date().toISOString()
-      };
-
-      await saveReservation(record);
-
-      chosenStore.stockQty = Number(chosenStore.stockQty) - 1;
-      render();
-      renderReservations();
-
-      reservationResult.style.display = "block";
-      reservationResult.innerHTML = `
-        <strong>取り置き予約を受け付けました</strong><br />
-        予約番号: <code>${reservationId}</code><br />
-        店舗: ${chosenStore.storeName} ／ 来店予定日: ${record.pickupDate}
-      `;
-    });
-
-    async function loadItems() {
-      try {
-        const res = await fetch("./items.json", { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        items = await res.json();
-        render();
-      } catch (err) {
-        resultsEl.innerHTML = `<div class="empty" style="display:block; color:#b91c1c;">商品データ（items.json）の読み込みに失敗しました: ${err.message}</div>`;
-      }
-    }
-
-    closeModalBtn.addEventListener("click", closeModal);
-    modalEl.addEventListener("click", (e) => {
-      if (e.target === modalEl) closeModal();
-    });
-
-    keywordEl.addEventListener("input", render);
-    categoryEl.addEventListener("change", render);
-    sortEl.addEventListener("change", render);
-
-    renderReservations();
-    loadItems();
-  </script>
-</body>
-</html>
