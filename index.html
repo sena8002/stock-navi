@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>stock.navi | ネット最安値＆地元在庫検索</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: #f4f6f9;
+      color: #1a1f2c;
+    }
+    header {
+      background: #111827;
+      color: #fff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .logo span { color: #38bdf8; }
+    .sub {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+    main {
+      max-width: 860px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+    }
+    .search-box {
+      background: #fff;
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    input[type="text"], select {
+      padding: 11px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      background: #fff;
+    }
+    input[type="text"] {
+      flex: 1 1 240px;
+    }
+    .grid {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 6px 0 4px;
+    }
+    .price {
+      font-size: 20px;
+      font-weight: 800;
+      color: #dc2626;
+    }
+    .meta {
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .local-ok {
+      color: #15803d;
+      font-weight: 700;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #111827;
+      color: #fff;
+    }
+    .btn-reserve {
+      background: #0284c7;
+      color: #fff;
+    }
+    .empty {
+      background: #fff;
+      padding: 28px;
+      border-radius: 12px;
+      text-align: center;
+      color: #64748b;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">stock<span>.navi</span></div>
+      <div class="sub">ネット最安値＆地元店舗在庫・取り置き検索（プロトタイプ）</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="search-box">
+      <input id="keyword" type="text" placeholder="商品名・キーワードで検索（例：ポケカ、一番くじ、フーディ）" />
+      <select id="category">
+        <option value="all">すべてのジャンル</option>
+        <option value="card">トレカ・くじ</option>
+        <option value="apparel">ストリート・アパレル</option>
+      </select>
+      <select id="sort">
+        <option value="cheap">価格が安い順</option>
+        <option value="expensive">価格が高い順</option>
+      </select>
+    </div>
+
+    <div id="results" class="grid"></div>
+    <div id="empty" class="empty" style="display:none;">条件に合う商品が見つかりませんでした。</div>
+  </main>
+
+  <script>
+    // まずはサンプルデータ（あとでSupabaseや外部APIに差し替え可能）
+    const items = [
+      {
+        id: 1,
+        title: "ポケモンカード 強化拡張パック 1BOX",
+        category: "card",
+        source: "地元カードショップA",
+        isLocal: true,
+        stock: 3,
+        price: 5500,
+        url: "#local-shop-a"
+      },
+      {
+        id: 2,
+        title: "ポケモンカード 強化拡張パック 1BOX",
+        category: "card",
+        source: "メルカリ（ネット相場）",
+        isLocal: false,
+        stock: null,
+        price: 8200,
+        url: "https://jp.mercari.com/"
+      },
+      {
+        id: 3,
+        title: "一番くじ フィギュア賞（ラストワン付近）",
+        category: "card",
+        source: "地元ホビーショップB",
+        isLocal: true,
+        stock: 1,
+        price: 4980,
+        url: "#local-shop-b"
+      },
+      {
+        id: 4,
+        title: "ヘビーウェイト グラフィックフーディ（黒×赤）",
+        category: "apparel",
+        source: "地元セレクトショップC",
+        isLocal: true,
+        stock: 2,
+        price: 12800,
+        url: "#local-shop-c"
+      },
+      {
+        id: 5,
+        title: "ヘビーウェイト グラフィックフーディ（黒×赤）",
+        category: "apparel",
+        source: "楽天市場",
+        isLocal: false,
+        stock: null,
+        price: 14500,
+        url: "https://www.rakuten.co.jp/"
+      }
+    ];
+
+    const keywordEl = document.getElementById("keyword");
+    const categoryEl = document.getElementById("category");
+    const sortEl = document.getElementById("sort");
+    const resultsEl = document.getElementById("results");
+    const emptyEl = document.getElementById("empty");
+
+    function render() {
+      const kw = keywordEl.value.trim().toLowerCase();
+      const cat = categoryEl.value;
+      const sort = sortEl.value;
+
+      let filtered = items.filter((item) => {
+        const matchCat = cat === "all" || item.category === cat;
+        const matchKw =
+          !kw ||
+          item.title.toLowerCase().includes(kw) ||
+          item.source.toLowerCase().includes(kw);
+        return matchCat && matchKw;
+      });
+
+      filtered.sort((a, b) => sort === "cheap" ? a.price - b.price : b.price - a.price);
+
+      resultsEl.innerHTML = "";
+      if (filtered.length === 0) {
+        emptyEl.style.display = "block";
+        return;
+      }
+      emptyEl.style.display = "none";
+
+      filtered.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const stockText = item.isLocal
+          ? `<div class="meta local-ok">● 地元在庫あり（残り${item.stock}点）</div>`
+          : `<div class="meta">ネット掲載</div>`;
+
+        const reserveBtn = item.isLocal
+          ? `<button class="btn btn-reserve" onclick="reserveItem('${item.title}', '${item.source}')">取り置き希望</button>`
+          : "";
+
+        card.innerHTML = `
+          <div>
+            <span class="badge">${item.isLocal ? "地元店舗" : "オンライン"}</span>
+            <div class="title">${item.title}</div>
+            <div class="price">¥${item.price.toLocaleString()}</div>
+            <div class="meta">販売元：${item.source}</div>
+            ${stockText}
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary" href="${item.url}" target="_blank" rel="noopener noreferrer">詳細を見る</a>
+            ${reserveBtn}
+          </div>
+        `;
+        resultsEl.appendChild(card);
+      });
+    }
+
+    function reserveItem(title, shop) {
+      alert(`【仮受付】${shop} で「${title}」の取り置きを希望しました。\n※本格版でログイン＆予約番号発行に対応予定`);
+    }
+
+    keywordEl.addEventListener("input", render);
+    categoryEl.addEventListener("change", render);
+    sortEl.addEventListener("change", render);
+
+    render();
+  </script>
+</body>
+</html>
