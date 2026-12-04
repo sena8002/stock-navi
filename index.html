@@ -165,58 +165,22 @@
 
   <script>
     // まずはサンプルデータ（あとでSupabaseや外部APIに差し替え可能）
-    const items = [
-      {
-        id: 1,
-        title: "ポケモンカード 強化拡張パック 1BOX",
-        category: "card",
-        source: "地元カードショップA",
-        isLocal: true,
-        stock: 3,
-        price: 5500,
-        url: "#local-shop-a"
-      },
-      {
-        id: 2,
-        title: "ポケモンカード 強化拡張パック 1BOX",
-        category: "card",
-        source: "メルカリ（ネット相場）",
-        isLocal: false,
-        stock: null,
-        price: 8200,
-        url: "https://jp.mercari.com/"
-      },
-      {
-        id: 3,
-        title: "一番くじ フィギュア賞（ラストワン付近）",
-        category: "card",
-        source: "地元ホビーショップB",
-        isLocal: true,
-        stock: 1,
-        price: 4980,
-        url: "#local-shop-b"
-      },
-      {
-        id: 4,
-        title: "ヘビーウェイト グラフィックフーディ（黒×赤）",
-        category: "apparel",
-        source: "地元セレクトショップC",
-        isLocal: true,
-        stock: 2,
-        price: 12800,
-        url: "#local-shop-c"
-      },
-      {
-        id: 5,
-        title: "ヘビーウェイト グラフィックフーディ（黒×赤）",
-        category: "apparel",
-        source: "楽天市場",
-        isLocal: false,
-        stock: null,
-        price: 14500,
-        url: "https://www.rakuten.co.jp/"
+    let items = [];
+    let selectedItem = null;
+
+    async function loadItems() {
+      try {
+        const res = await fetch("./items.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("items.json の読み込みに失敗しました");
+        items = await res.json();
+        renderGrid();
+      } catch (err) {
+        gridEl.innerHTML = `<p style="color:#b91c1c;">商品データの読み込みに失敗しました: ${err.message}</p>`;
       }
-    ];
+    }
+
+    renderReservations();
+    loadItems();
 
     const keywordEl = document.getElementById("keyword");
     const categoryEl = document.getElementById("category");
